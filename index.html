@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .calculator {
+      background: #2c3e50;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      padding: 20px;
+      width: 320px;
+    }
+
+    #display {
+      width: 100%;
+      height: 60px;
+      background: #ecf0f1;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.8rem;
+      text-align: right;
+      padding: 0 15px;
+      margin-bottom: 15px;
+      color: #2c3e50;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      background: #34495e;
+      border: none;
+      border-radius: 8px;
+      padding: 18px;
+      font-size: 1.3rem;
+      color: white;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    button:hover {
+      background: #3b5998;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .operator {
+      background: #e67e22;
+    }
+
+    .operator:hover {
+      background: #d35400;
+    }
+
+    .clear {
+      background: #c0392b;
+    }
+
+    .clear:hover {
+      background: #a93226;
+    }
+
+    .equals {
+      background: #27ae60;
+      grid-column: span 2;
+    }
+
+    .equals:hover {
+      background: #1e8449;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <input type="text" id="display" readonly>
+    <div class="buttons">
+      <button class="clear" id="clearBtn">C</button>
+      <button class="operator" id="divideBtn">/</button>
+      <button class="operator" id="multiplyBtn">*</button>
+      <button class="operator" id="subtractBtn">-</button>
+      <button id="sevenBtn">7</button>
+      <button id="eightBtn">8</button>
+      <button id="nineBtn">9</button>
+      <button class="operator" id="addBtn">+</button>
+      <button id="fourBtn">4</button>
+      <button id="fiveBtn">5</button>
+      <button id="sixBtn">6</button>
+      <button id="oneBtn">1</button>
+      <button id="twoBtn">2</button>
+      <button id="threeBtn">3</button>
+      <button class="equals" id="equalsBtn">=</button>
+      <button class="zero" id="zeroBtn">0</button>
+      <button id="decimalBtn">.</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // State
+      let currentInput = '0';
+      let previousInput = '';
+      let operation = null;
+      let shouldResetDisplay = false;
+
+      // DOM refs
+      const display = document.getElementById('display');
+
+      // Helper to update display
+      function updateDisplay() {
+        display.value = currentInput;
+      }
+
+      // Helper to append digit
+      function inputDigit(digit) {
+        if (shouldResetDisplay) {
+          currentInput = digit;
+          shouldResetDisplay = false;
+        } else {
+          if (currentInput === '0' && digit !== '.') {
+            currentInput = digit;
+          } else {
+            currentInput += digit;
+          }
+        }
+        updateDisplay();
+      }
+
+      // Helper to input decimal
+      function inputDecimal() {
+        if (shouldResetDisplay) {
+          currentInput = '0.';
+          shouldResetDisplay = false;
+        } else if (!currentInput.includes('.')) {
+          currentInput += '.';
+        }
+        updateDisplay();
+      }
+
+      // Helper to clear
+      function clear() {
+        currentInput = '0';
+        previousInput = '';
+        operation = null;
+        shouldResetDisplay = false;
+        updateDisplay();
+      }
+
+      // Helper to choose operation
+      function chooseOperation(op) {
+        if (operation !== null && !shouldResetDisplay) {
+          compute();
+        }
+        previousInput = currentInput;
+        operation = op;
+        shouldResetDisplay = true;
+      }
+
+      // Helper to compute result
+      function compute() {
+        if (operation === null) return;
+
+        const prev = parseFloat(previousInput);
+        const current = parseFloat(currentInput);
+        if (isNaN(prev) || isNaN(current)) {
+          clear();
+          return;
+        }
+
+        let result;
+        switch (operation) {
+          case '+':
+            result = prev + current;
+            break;
+          case '-':
+            result = prev - current;
+            break;
+          case '*':
+            result = prev * current;
+            break;
+          case '/':
+            if (current === 0) {
+              result = 'Error';
+            } else {
+              result = prev / current;
+            }
+            break;
+          default:
+            return;
+        }
+
+        if (result === 'Error') {
+          currentInput = 'Error';
+        } else {
+          currentInput = String(result);
+        }
+        operation = null;
+        previousInput = '';
+        shouldResetDisplay = true;
+        updateDisplay();
+      }
+
+      // Attach event listeners
+      document.getElementById('clearBtn').addEventListener('click', clear);
+
+      document.getElementById('addBtn').addEventListener('click', () => chooseOperation('+'));
+      document.getElementById('subtractBtn').addEventListener('click', () => chooseOperation('-'));
+      document.getElementById('multiplyBtn').addEventListener('click', () => chooseOperation('*'));
+      document.getElementById('divideBtn').addEventListener('click', () => chooseOperation('/'));
+
+      document.getElementById('equalsBtn').addEventListener('click', compute);
+
+      document.getElementById('decimalBtn').addEventListener('click', inputDecimal);
+
+      // Digit buttons
+      const digitIds = ['oneBtn', 'twoBtn', 'threeBtn', 'fourBtn', 'fiveBtn', 'sixBtn', 'sevenBtn', 'eightBtn', 'nineBtn', 'zeroBtn'];
+      const digitValues = ['1','2','3','4','5','6','7','8','9','0'];
+      digitIds.forEach((id, index) => {
+        document.getElementById(id).addEventListener('click', () => inputDigit(digitValues[index]));
+      });
+
+      // Keyboard support
+      document.addEventListener('keydown', (e) => {
+        if (e.key >= '0' && e.key <= '9') {
+          inputDigit(e.key);
+        } else if (e.key === '.') {
+          inputDecimal();
+        } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+          chooseOperation(e.key);
+        } else if (e.key === 'Enter' || e.key === '=') {
+          compute();
+        } else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+          clear();
+        }
+      });
+
+      // Initialize display
+      updateDisplay();
+    })();
+  </script>
+</body>
+</html>
